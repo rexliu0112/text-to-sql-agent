@@ -57,6 +57,14 @@ text2sql-agent/           ← 專案根目錄
     └── .env              ← GOOGLE_API_KEY、DB_URL 等機密設定
 ```
 
+## 專案實際位置與版控(2026-07-06 設定)
+
+- **專案實際路徑**:放在 Windows 磁碟 `D:\text2sql-agent`。
+  - 在 WSL 裡的路徑是 `/mnt/d/text2sql-agent`(開發都在 WSL 進行)。
+  - Claude Code 若透過 Windows 呼叫,操作時走 `/mnt/d/text2sql-agent`。
+- **GitHub**:已接上使用者的 repo `git@github.com:rexliu0112/text-to-sql-agent.git`(SSH,金鑰已設好可直接 push)。預設分支 `main`。
+- **已建立 `.gitignore`**:忽略 `.env`、`venv/`、`__pycache__/` 等,確保機密與虛擬環境不進版控。
+
 ## 環境設定備忘
 
 `.env` 檔內容範本:
@@ -79,7 +87,7 @@ DB_URL=mysql+pymysql://agent:agentpass@localhost/shop
 
 ```bash
 # 進入專案並啟動虛擬環境(每次開新終端機都要做)
-cd ~/text2sql-agent && source venv/bin/activate
+cd /mnt/d/text2sql-agent && source venv/bin/activate
 
 # 安裝套件
 pip install google-adk pymysql sqlalchemy
@@ -99,11 +107,14 @@ adk run sql_agent
 
 - [x] 討論並確定技術選型
 - [x] 理解核心觀念(agent / 工具 / 模型分工)
-- [ ] 安裝環境(venv、套件、Node.js、Claude Code)
-- [ ] 建立專案結構與三個檔案
+- [x] 建立專案資料夾 `D:\text2sql-agent`、接上 GitHub、加入 `.gitignore`(2026-07-06)
+- [ ] 安裝環境(在 `D:\text2sql-agent` 建 venv、裝 google-adk 等套件)← **下一步從這裡開始**
+- [ ] 建立專案結構與三個檔案(sql_agent/__init__.py、agent.py、.env)
 - [ ] 取得並填入 Gemini API key
 - [ ] 建立 MySQL 練習資料庫
 - [ ] 用 adk web 跑起第一版並測試
 - [ ] (進階)換 PostgreSQL / 查詢結果視覺化 / 上線部署
 
 > 接手時,請先確認使用者環境裝到哪一步,從未完成的第一項開始,一步一步帶。
+> 目前狀態:專案骨架與版控已就緒(空專案,只有 CLAUDE.md 與 .gitignore),
+> 下一步是在 `/mnt/d/text2sql-agent` 建立 venv 並安裝套件。
