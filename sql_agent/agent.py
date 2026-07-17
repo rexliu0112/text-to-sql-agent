@@ -28,6 +28,11 @@ load_dotenv(os.path.join(_here, ".env"), override=True)
 _CRED_PATH = os.environ["GOOGLE_APPLICATION_CREDENTIALS"]
 _BILLING_PROJECT = os.environ["BQ_PROJECT"]        # 執行/計費專案(用誰的身分與額度跑查詢)
 
+# 要用哪個 Gemini 模型;可在 .env 用 GEMINI_MODEL 覆寫。
+# 註:每個模型的免費額度分開計算,最新的 gemini-3.5-flash 免費上限很低(每天 20 次),
+#     學習用建議 gemini-2.5-flash(免費額度較寬鬆)。
+_MODEL = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash")
+
 # 花費保護:單次查詢最多允許掃描的 GB 數,超過就直接拒絕執行(避免誤掃大表爆錢)
 _MAX_GB = float(os.environ.get("BQ_MAX_GB", "20"))
 _MAX_BYTES_BILLED = int(_MAX_GB * (1024 ** 3))
@@ -122,7 +127,7 @@ def run_sql(sql: str) -> dict:
 # ── 定義 root_agent(ADK 會去找這個名字)──────────────────────────
 root_agent = Agent(
     name="sql_agent",
-    model="gemini-flash-latest",
+    model=_MODEL,
     description="把使用者的白話問題轉成 SQL,到 BigQuery 查詢並用白話回答。",
     instruction=INSTRUCTION,
     tools=[get_schema, run_sql],
