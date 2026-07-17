@@ -37,18 +37,28 @@ _credentials = service_account.Credentials.from_service_account_file(_CRED_PATH)
 _client = bigquery.Client(project=_BILLING_PROJECT, credentials=_credentials)
 
 
-# ── 載入資料庫結構說明 ───────────────────────────────────────────
-def _load_schema() -> str:
-    """優先讀真實版 schema.local.md(不進版控);找不到就退回範例版 schema.example.md。"""
-    for fname in ("schema.local.md", "schema.example.md"):
+# ── 載入外部檔案(優先讀 .local 版,找不到退回 .example 版)──────────
+def _load_doc(local_name: str, example_name: str, missing_hint: str) -> str:
+    """優先讀真實版(不進版控);找不到就退回範例版(公開)。"""
+    for fname in (local_name, example_name):
         path = os.path.join(_here, fname)
         if os.path.exists(path):
             with open(path, encoding="utf-8") as f:
                 return f.read()
-    return "(找不到 schema 說明檔:請建立 sql_agent/schema.local.md)"
+    return missing_hint
 
 
-SCHEMA_DOC = _load_schema()
+# 資料庫結構說明
+SCHEMA_DOC = _load_doc(
+    "schema.local.md", "schema.example.md",
+    "(找不到 schema 說明檔:請建立 sql_agent/schema.local.md)",
+)
+
+# 給大腦的工作守則(instruction):思考模式、商業定義等寫在這裡
+INSTRUCTION = _load_doc(
+    "prompt.local.md", "prompt.example.md",
+    "你是一個資料分析助理,請先呼叫 get_schema 看懂結構,再寫 SELECT 查詢並用繁體中文回答。",
+)
 
 
 def get_schema() -> str:
@@ -114,20 +124,6 @@ root_agent = Agent(
     name="sql_agent",
     model="gemini-flash-latest",
     description="把使用者的白話問題轉成 SQL,到 BigQuery 查詢並用白話回答。",
-    instruction="""
-你是一個資料分析助理。使用者會用白話問問題,你要查資料庫回答。
-
-工作流程(務必遵守):
-1. 先呼叫 get_schema 看懂資料庫結構,再開始寫 SQL。所有問題只會用到 schema 裡列出的表。
-2. 用 BigQuery 標準 SQL 寫查詢;表名一律用反引號寫成完整的 `專案.資料集.表名`(照 schema 給的)。
-3. 只能寫唯讀的 SELECT 查詢,絕不寫入或刪除資料。
-4. 呼叫 run_sql 執行查詢。若回傳 error,讀懂錯誤訊息、修正 SQL 後再試。
-5. 拿到結果後,用繁體中文、白話把答案講清楚。
-
-注意事項:
-- 資料表的 TIMESTAMP 欄位存的是 UTC 時間;以當地日期做篩選或顯示時,請轉成正確時區。
-- 計算「人數 / 會員數」時,通常指不重複的使用者 ID。
-- 若問題不夠明確(例如沒給時間範圍),可以先向使用者確認,或說明你採用的假設。
-""",
+    instruction=INSTRUCTION,
     tools=[get_schema, run_sql],
 )

@@ -24,6 +24,8 @@ venv/
 # === 內部資訊,只留本機、不公開 ===
 # 真實資料庫結構(含內部表名/欄位);公開的是 schema.example.md
 sql_agent/schema.local.md
+# 真實工作守則(含內部分析思考模式);公開的是 prompt.example.md
+sql_agent/prompt.local.md
 # 探測用腳本(含內部專案/表名)
 probe_*.py
 
