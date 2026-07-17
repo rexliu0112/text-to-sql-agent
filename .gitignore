@@ -3,9 +3,29 @@
 *.env
 sql_agent/.env
 
+# GCP service account 金鑰(BigQuery 連線用,含私鑰,絕對不能上傳)
+config/
+*sa*.json
+*-key.json
+*credentials*.json
+
+# 公司內部文件(資料結構規格、試用回饋),只留本機不上傳
+requirements/
+pre_result/
+
 # === Python 虛擬環境(本機專屬,不進版控)===
 venv/
 .venv/
+
+# === ADK 執行時產生的 session 資料(可能含查詢結果,勿上傳)===
+.adk/
+*.db
+
+# === 內部資訊,只留本機、不公開 ===
+# 真實資料庫結構(含內部表名/欄位);公開的是 schema.example.md
+sql_agent/schema.local.md
+# 探測用腳本(含內部專案/表名)
+probe_*.py
 
 # === Python 快取 ===
 __pycache__/
